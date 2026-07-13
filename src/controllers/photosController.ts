@@ -4,20 +4,11 @@ import express, {response} from "express";
 import axios from 'axios';
 
 import {isValidDate} from "../utils/utils";
+
+import {Photo} from "../models/dataModels"
+
 // @ts-ignore
 import fs from "fs";
-
-interface Post {
-    copyright: string;
-    date: string;
-    explanation: string;
-    hdurl: string;
-    media_type: string;
-    service_version: string;
-    title: string;
-    url: string;
-
-}
 
 export async function photosControllerAxios(req: express.Request, res: express.Response) {
     let { date } = req.query;
@@ -25,7 +16,7 @@ export async function photosControllerAxios(req: express.Request, res: express.R
     try {
         if (!isValidDate(date))
             throw new Error("Invalid date");
-        const response = await axios.get<Post>(`https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY&date=${date}`);
+        const response = await axios.get<Photo>(`https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY&date=${date}`);
         res.send(response);
 
     } catch (error) {
@@ -42,17 +33,25 @@ export async function photosControllerAxios(req: express.Request, res: express.R
 export async function photosController(req: express.Request, res: express.Response) {
     let { date } = req.query;
 
-    const data = JSON.parse(fs.readFileSync('mock_response_extended.json', 'utf8'));
+    const data: Array<Photo> = JSON.parse(fs.readFileSync('mock_response_extended.json', 'utf8')).map((p: any) => ({
+        copyright: p.copyright,
+        date: p.date,
+        explanation: p.explanation,
+        hdurl: p.hdurl,
+        media_type: p.media_type,
+        service_version: p.service_version,
+        title: p.title,
+        url: p.url
+    })
+);
 
     if (!isValidDate(date))
         res.send('Invalid date');
 
-    console.log(typeof date)
-    console.log(typeof data[0])
-
     for (let i = 0; i < data.length; i++) {
         if (data[i].date === date) {
             res.send(data[i]);
+            return
         }
     }
 
