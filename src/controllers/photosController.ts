@@ -45,8 +45,10 @@ export async function photosController(req: express.Request, res: express.Respon
     })
 );
 
-    if (!isValidDate(date))
+    if (!isValidDate(date)){
         res.send('Invalid date');
+        return;
+    }
 
     for (let i = 0; i < data.length; i++) {
         if (data[i].date === date) {
